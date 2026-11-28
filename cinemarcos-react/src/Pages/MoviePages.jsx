@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './MoviePage.css';
 import Recommended from "../components/Recommended.jsx";
 
-function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDeleteComentario, peliculas = []}) {
+function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDeleteComentario, peliculas = [], onOpenMovie}) {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [texto, setTexto] = useState("");
   const [calificacion, setCalificacion] = useState(5);
@@ -148,7 +148,12 @@ function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDel
           </div>
         )}
       </section>
-            </div> <Recommended currentMovieId={movie._id || movie.id} peliculas={peliculas} /></div>
+            </div>
+            <Recommended
+                currentMovieId={movie._id || movie.id}
+                peliculas={peliculas}
+                onOpenMovie={onOpenMovie}
+            /> </div>
     </main>
   );
 }
