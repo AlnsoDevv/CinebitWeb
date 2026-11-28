@@ -88,6 +88,17 @@ useEffect(() => {
     (pelicula) => String(pelicula._id || pelicula.id) === String(selectedMovieId),
   );
 
+  const handleOpenMovie = (id) => {
+    setSelectedMovieId(id);
+    setVista("home");
+  };
+
+  useEffect(() => {
+    if (selectedMovieId && vista === "home") {
+      window.scrollTo(0, 0);
+    }
+  }, [selectedMovieId, vista]);
+
   const handleLogin = (userData) => {
     setCurrentUser(userData);
     setVista("home");
@@ -281,12 +292,14 @@ useEffect(() => {
         />
 
         <MoviePages
-          movie={movie}
-          currentUser={currentUser}
-          comentarios={comentarios.filter((c) => c.peliculaId == (movie._id || movie.id))}
-          onAddComentario={handleAddComentario}
-          onDeleteComentario={handleDeleteComentario}
-          peliculas={peliculas}
+            key={movie._id || movie.id}
+            movie={movie}
+            currentUser={currentUser}
+            comentarios={comentarios.filter((c) => c.peliculaId == (movie._id || movie.id))}
+            onAddComentario={handleAddComentario}
+            onDeleteComentario={handleDeleteComentario}
+            peliculas={peliculas}
+            onOpenMovie={handleOpenMovie}
         />
       </>
     );
