@@ -68,43 +68,109 @@ const limiteLogin = rateLimit({
 
 app.post('/api/login', limiteLogin, async (req, res, next) => {
   const { email, password } = req.body ?? {};
-  if (typeof email !== 'string' || email.length > 254 || typeof password !== 'string' || password.length > 128) {
-    return res.status(400).json({ error: 'Datos invalidos' });
+
+  if (
+      typeof email !== 'string' ||
+      email.trim() === '' ||
+      typeof password !== 'string' ||
+      password.trim() === ''
+  ) {
+    return res.status(400).json({
+      error: 'Completa correo y contraseña'
+    });
+  }
+
+  const emailLimpio = email.trim().toLowerCase();
+  const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (
+      emailLimpio.length > 254 ||
+      !formatoEmail.test(emailLimpio)
+  ) {
+    return res.status(400).json({
+      error: 'Ingresa un correo valido'
+    });
+  }
+
+  if (password.length > 128) {
+    return res.status(400).json({
+      error: 'La contraseña es demasiado larga'
+    });
   }
 
   const u = await Usuario.findOne({
-    email: email.trim().toLowerCase()
+    email: emailLimpio
   }).select('+passwordHash');
 
   const valida = u && await argon2.verify(u.passwordHash, password);
+
   if (!valida) {
-    return res.status(401).json({ error: 'Credenciales invalidas' });
+    return res.status(401).json({
+      error: 'Correo o contraseña incorrectos'
+    });
   }
 
   req.session.regenerate(err => {
     if (err) return next(err);
+
     req.session.userId = String(u._id);
+
     req.session.save(err => {
       if (err) return next(err);
-      res.json({ _id: u._id, email: u.email, rol: u.rol });
+
+      res.status(200).json({
+        _id: u._id,
+        email: u.email,
+        rol: u.rol
+      });
     });
   });
 });
 
 app.post('/api/registro', async (req, res, next) => {
   const { email, password } = req.body ?? {};
-  if (typeof email !== 'string' || !email.includes('@') || email.length > 254 ||
-      typeof password !== 'string' || password.length < 6 || password.length > 128) {
-    return res.status(400).json({ error: 'Datos invalidos (la contraseña debe tener al menos 6 caracteres)' });
+
+  if (
+      typeof email !== 'string' ||
+      email.trim() === '' ||
+      typeof password !== 'string' ||
+      password.trim() === ''
+  ) {
+    return res.status(400).json({
+      error: 'Completa correo y contraseña'
+    });
   }
 
   const emailLimpio = email.trim().toLowerCase();
-  const existe = await Usuario.findOne({ email: emailLimpio });
+  const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (
+      emailLimpio.length > 254 ||
+      !formatoEmail.test(emailLimpio)
+  ) {
+    return res.status(400).json({
+      error: 'Ingresa un correo valido'
+    });
+  }
+
+  if (password.length < 6 || password.length > 128) {
+    return res.status(400).json({
+      error: 'La contraseña debe tener entre 6 y 128 caracteres'
+    });
+  }
+
+  const existe = await Usuario.findOne({
+    email: emailLimpio
+  });
+
   if (existe) {
-    return res.status(400).json({ error: 'El correo ya esta registrado' });
+    return res.status(409).json({
+      error: 'El correo ya esta registrado'
+    });
   }
 
   const passwordHash = await argon2.hash(password);
+
   const nuevo = await Usuario.create({
     email: emailLimpio,
     passwordHash,
@@ -113,10 +179,17 @@ app.post('/api/registro', async (req, res, next) => {
 
   req.session.regenerate(err => {
     if (err) return next(err);
+
     req.session.userId = String(nuevo._id);
+
     req.session.save(err => {
       if (err) return next(err);
-      res.status(201).json({ _id: nuevo._id, email: nuevo.email, rol: nuevo.rol });
+
+      res.status(201).json({
+        _id: nuevo._id,
+        email: nuevo.email,
+        rol: nuevo.rol
+      });
     });
   });
 });

@@ -6,6 +6,7 @@ function SignIn({ onLogin, onNavigateRegister }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [mostrarPassword, setMostrarPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -58,13 +59,26 @@ function SignIn({ onLogin, onNavigateRegister }) {
           </div>
 
           <div className="password">
-            <input
-              type="password"
-              placeholder="Contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="password-container">
+              <input
+                  type={mostrarPassword ? "text" : "password"}
+                  placeholder="Contraseña"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+              />
+
+              <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setMostrarPassword(!mostrarPassword)}
+                  aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              >
+                <span className="material-symbols-outlined">
+                  {mostrarPassword ? "visibility_off" : "visibility"}
+                </span>
+              </button>
+            </div>
           </div>
 
           <button id="iniciar-sesion" type="submit" disabled={cargando}>

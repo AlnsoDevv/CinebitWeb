@@ -3,7 +3,10 @@ import './SignIn.css';
 
 function Register({ onRegisterSuccess, onNavigateLogin }) {
   const [email, setEmail] = useState("");
+  const [confirmarEmail, setConfirmarEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmarPassword, setConfirmarPassword] = useState("");
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
@@ -33,6 +36,15 @@ function Register({ onRegisterSuccess, onNavigateLogin }) {
       });
     } catch (err) {
       setError(err.message);
+      if (email.trim().toLowerCase() !== confirmarEmail.trim().toLowerCase()) {
+        setError("Los correos no coinciden");
+        return;
+      }
+
+      if (password !== confirmarPassword) {
+        setError("Las contraseñas no coinciden");
+        return;
+      }
     } finally {
       setCargando(false);
     }
@@ -43,8 +55,16 @@ function Register({ onRegisterSuccess, onNavigateLogin }) {
       <div className="contenedor-formulario">
         <form onSubmit={handleSubmit}>
           <p>
-            <button type="button" onClick={onNavigateLogin} id="back-home">
-              Volver
+            <button
+                type="button"
+                onClick={onNavigateLogin}
+                id="back-home"
+                aria-label="Volver"
+                title="Volver"
+            >
+              <span className="material-symbols-outlined">
+                arrow_back
+              </span>
             </button>
           </p>
           <h2>¡Bienvenid@!</h2>
@@ -52,24 +72,76 @@ function Register({ onRegisterSuccess, onNavigateLogin }) {
 
           {error && <p style={{ color: '#ff6b6b', marginBottom: '10px' }}>{error}</p>}
 
-          <div className="email">
-            <input
-              type="email"
-              placeholder="Correo Electrónico"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+          <div className="register-group">
+            <div className="email">
+              <input
+                  type="email"
+                  placeholder="Correo Electrónico"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+              />
+            </div>
+
+            <div className="email">
+              <input
+                  type="email"
+                  placeholder="Confirmar Correo Electrónico"
+                  value={confirmarEmail}
+                  onChange={(e) => setConfirmarEmail(e.target.value)}
+                  required
+              />
+            </div>
           </div>
 
-          <div className="password">
-            <input
-              type="password"
-              placeholder="Contraseña (mínimo 6 caracteres)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+          <div className="register-group">
+            <div className="password">
+              <div className="password-container">
+                <input
+                    type={mostrarPassword ? "text" : "password"}
+                    placeholder="Contraseña (mínimo 6 caracteres)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    minLength="6"
+                    required
+                />
+
+                <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setMostrarPassword(!mostrarPassword)}
+                    aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                >
+        <span className="material-symbols-outlined">
+          {mostrarPassword ? "visibility_off" : "visibility"}
+        </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="password">
+              <div className="password-container">
+                <input
+                    type={mostrarPassword ? "text" : "password"}
+                    placeholder="Confirmar Contraseña"
+                    value={confirmarPassword}
+                    onChange={(e) => setConfirmarPassword(e.target.value)}
+                    minLength="6"
+                    required
+                />
+
+                <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setMostrarPassword(!mostrarPassword)}
+                    aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                >
+        <span className="material-symbols-outlined">
+          {mostrarPassword ? "visibility_off" : "visibility"}
+        </span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <button id="iniciar-sesion" type="submit" disabled={cargando}>
