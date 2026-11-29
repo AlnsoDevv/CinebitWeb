@@ -115,3 +115,27 @@
 .admin-delete:hover {
     transform: scale(1.1);
 }
+
+.admin-danger-section {
+    border: 1px solid rgb(219, 42, 42);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.admin-danger-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background-color: rgb(219, 42, 42);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-danger-button:hover {
+    background-color: darkred;
+}

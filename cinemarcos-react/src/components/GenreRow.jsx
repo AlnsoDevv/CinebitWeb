@@ -124,7 +124,7 @@ function GenreRow({ titulo, peliculas, onSelectMovie }) {
                                 id={pelicula._id || pelicula.id}
                                 title={pelicula.title}
                                 posterUrl={pelicula.posterUrl}
-                                rating={pelicula.rating / 2}
+                                rating={pelicula.rating}
                                 onSelectMovie={onSelectMovie}
                             />
                         ))}

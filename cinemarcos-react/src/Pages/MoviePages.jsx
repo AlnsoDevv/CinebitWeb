@@ -47,13 +47,16 @@ function MoviePage({
                             {movie.year}
                         </span>
 
-                        {movie.genre && (
-                            <button
-                                className="movieGenre"
-                                onClick={() => onGenreClick(movie.genre)}
-                            >
-                                {movie.genre}
-                            </button>
+                        {(movie.genres?.length ? movie.genres : movie.genre ? [movie.genre] : []).map(
+                            (genero) => (
+                                <button
+                                    key={genero}
+                                    className="movieGenre"
+                                    onClick={() => onGenreClick(genero)}
+                                >
+                                    {genero}
+                                </button>
+                            )
                         )}
                     </div>
 

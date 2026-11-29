@@ -23,7 +23,20 @@ function App() {
     const [error, setError] = useState(null);
     const [vista, setVista] = useState("home");
     const [selectedMovieId, setSelectedMovieId] = useState(null);
+    const [filterOpen, setFilterOpen] = useState(false);
 
+    const cargarPeliculas = async () => {
+        try {
+            const res = await fetch('/api/peliculas');
+            if (!res.ok) throw new Error('Error al conectar con la API');
+            const data = await res.json();
+            setPeliculas(data);
+            setError(null);
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
+        }
+    };
 
     useEffect(() => {
         async function cargarSesion() {
@@ -48,22 +61,13 @@ function App() {
     }, []);
 
     useEffect(() => {
-        async function cargarPeliculas() {
-            try {
-                setCargando(true);
-                const res = await fetch('/api/peliculas');
-                if (!res.ok) throw new Error('Error al conectar con la API');
-                const data = await res.json();
-                setPeliculas(data);
-            } catch (err) {
-                console.error(err);
-                setError(err.message);
-            } finally {
-                setCargando(false);
-            }
+        async function cargarCatalogo() {
+            setCargando(true);
+            await cargarPeliculas();
+            setCargando(false);
         }
 
-        cargarPeliculas();
+        cargarCatalogo();
     }, []);
 
     useEffect(() => {
@@ -82,8 +86,16 @@ function App() {
         cargarComentarios();
     }, []);
 
+    const obtenerGeneros = (pelicula) => {
+        if (pelicula.genres?.length) return pelicula.genres;
+        if (pelicula.genre) return [pelicula.genre];
+        return [];
+    };
 
-    const movie = peliculas.find((pelicula) => String(pelicula._id || pelicula.id) === String(selectedMovieId),);
+    const movie = peliculas.find(
+        (pelicula) =>
+            String(pelicula._id || pelicula.id) === String(selectedMovieId)
+    );
 
     const handleOpenMovie = (id) => {
         setSelectedMovieId(id);
@@ -114,6 +126,7 @@ function App() {
 
     const handleAddComentario = async (peliculaId, texto, rating) => {
         if (!currentUser) return;
+
         try {
             const res = await fetch('/api/comentarios', {
                 method: 'POST',
@@ -128,11 +141,13 @@ function App() {
 
             const nuevo = await res.json();
             setComentarios((prev) => [nuevo, ...prev]);
+            await cargarPeliculas();
         } catch (err) {
             console.error(err);
             alert(err.message);
         }
     };
+
     const handleFavorito = async (peliculaId) => {
         try {
             const res = await fetch(`/api/favoritos/${peliculaId}`, {
@@ -145,8 +160,9 @@ function App() {
                 throw new Error(data.error || "Error al actualizar favoritos");
             }
 
-            setCurrentUser(actual => ({
-                ...actual, favoritos: data.favoritos
+            setCurrentUser((actual) => ({
+                ...actual,
+                favoritos: data.favoritos
             }));
         } catch (err) {
             alert(err.message);
@@ -168,7 +184,11 @@ function App() {
                 throw new Error(data.error || "Error al eliminar comentario");
             }
 
-            setComentarios((actuales) => actuales.filter((comentario) => comentario._id !== comentarioId));
+            setComentarios((actuales) =>
+                actuales.filter((comentario) => comentario._id !== comentarioId)
+            );
+
+            await cargarPeliculas();
         } catch (err) {
             alert(err.message);
         }
@@ -188,14 +208,17 @@ function App() {
         setSelectedMovieId(null);
         setVista("home");
         setFilterOpen(false);
-
         window.scrollTo(0, 0);
     };
 
-    const [filterOpen, setFilterOpen] = useState(false);
-
     const peliculasFiltradas = peliculas
-        .filter((pelicula) => pelicula.title.toLowerCase().includes(searchTerm.toLowerCase()) && (selectedGenre === "Todos" || pelicula.genre === selectedGenre),)
+        .filter((pelicula) =>
+            pelicula.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
+            (
+                selectedGenre === "Todos" ||
+                obtenerGeneros(pelicula).includes(selectedGenre)
+            )
+        )
         .sort((a, b) => {
             if (sortBy === "az") return a.title.localeCompare(b.title);
             if (sortBy === "estreno") return b.year - a.year;
@@ -203,7 +226,16 @@ function App() {
             return String(b._id || b.id || '').localeCompare(String(a._id || a.id || ''));
         });
 
-    const generos = [...new Set(peliculas.map((pelicula) => pelicula.genre))];
+    const generos = [
+        ...new Set(
+            peliculas.flatMap((pelicula) => obtenerGeneros(pelicula))
+        )
+    ].filter((genero) =>
+        peliculas.filter((pelicula) =>
+            obtenerGeneros(pelicula).includes(genero)
+        ).length > 8
+    );
+
     const sinFiltros = searchTerm === "" && selectedGenre === "Todos";
 
     if (vista === "signin") {
@@ -277,7 +309,12 @@ function App() {
                     setPeliculas((actuales) => [...actuales, nueva]);
                 }}
                 onPeliculaEliminada={(id) => {
-                    setPeliculas((actuales) => actuales.filter((pelicula) => String(pelicula._id || pelicula.id) !== String(id)));
+                    setPeliculas((actuales) =>
+                        actuales.filter(
+                            (pelicula) =>
+                                String(pelicula._id || pelicula.id) !== String(id)
+                        )
+                    );
                 }}
             />
         </>);
@@ -297,7 +334,9 @@ function App() {
                 key={movie._id || movie.id}
                 movie={movie}
                 currentUser={currentUser}
-                comentarios={comentarios.filter((c) => c.peliculaId == (movie._id || movie.id))}
+                comentarios={comentarios.filter(
+                    (c) => String(c.peliculaId) === String(movie._id || movie.id)
+                )}
                 onAddComentario={handleAddComentario}
                 onDeleteComentario={handleDeleteComentario}
                 peliculas={peliculas}
@@ -342,48 +381,65 @@ function App() {
                         Todas las películas
                     </button>
 
-                    {seccionInicio === "todas" && (<button
-                        className="filterButton"
-                        onClick={() => setFilterOpen(true)}
-                    >
+                    {seccionInicio === "todas" && (
+                        <button
+                            className="filterButton"
+                            onClick={() => setFilterOpen(true)}
+                        >
                             <span className="material-symbols-outlined">
                                 tune
                             </span>
-                        Filtrar y ordenar
-                    </button>)}
+                            Filtrar y ordenar
+                        </button>
+                    )}
                 </div>
             </div>
 
-            {filterOpen && (<Filter
-                closeFilter={() => setFilterOpen(false)}
-                peliculas={peliculas}
-                selectedGenre={selectedGenre}
-                onGenreChange={setSelectedGenre}
-                sortBy={sortBy}
-                onSortChange={setSortBy}
-            />)}
+            {filterOpen && (
+                <Filter
+                    closeFilter={() => setFilterOpen(false)}
+                    peliculas={peliculas}
+                    selectedGenre={selectedGenre}
+                    onGenreChange={setSelectedGenre}
+                    sortBy={sortBy}
+                    onSortChange={setSortBy}
+                />
+            )}
 
-            {cargando ? (<p style={{color: "white", textAlign: "center", margin: "40px"}}>
-                Cargando catálogo...
-            </p>) : error ? (<p style={{color: "#ff6b6b", textAlign: "center", margin: "40px"}}>
-                {error}
-            </p>) : seccionInicio === "explorar" && sinFiltros ? (<>
-                {generos.map((genero) => (<GenreRow
-                    key={genero}
-                    titulo={genero}
-                    peliculas={peliculas.filter((pelicula) => pelicula.genre === genero)}
-                    onSelectMovie={setSelectedMovieId}
-                />))}
-            </>) : (<section className="movies">
-                {peliculasFiltradas.map((pelicula) => (<MovieCard
-                    key={pelicula._id || pelicula.id}
-                    id={pelicula._id || pelicula.id}
-                    title={pelicula.title}
-                    posterUrl={pelicula.posterUrl}
-                    rating={pelicula.rating / 2}
-                    onSelectMovie={setSelectedMovieId}
-                />))}
-            </section>)}
+            {cargando ? (
+                <p style={{color: "white", textAlign: "center", margin: "40px"}}>
+                    Cargando catálogo...
+                </p>
+            ) : error ? (
+                <p style={{color: "#ff6b6b", textAlign: "center", margin: "40px"}}>
+                    {error}
+                </p>
+            ) : seccionInicio === "explorar" && sinFiltros ? (<>
+                {generos.map((genero) => (
+                    <GenreRow
+                        key={genero}
+                        titulo={genero}
+                        peliculas={peliculas.filter((pelicula) =>
+                            obtenerGeneros(pelicula).includes(genero)
+                        )}
+                        onSelectMovie={setSelectedMovieId}
+                    />
+                ))}
+            </>) : (
+                <section className="movies">
+                    {peliculasFiltradas.map((pelicula) => (
+                        <MovieCard
+                            key={pelicula._id || pelicula.id}
+                            id={pelicula._id || pelicula.id}
+                            title={pelicula.title}
+                            posterUrl={pelicula.posterUrl}
+                            year={pelicula.year}
+                            rating={pelicula.rating}
+                            onSelectMovie={setSelectedMovieId}
+                        />
+                    ))}
+                </section>
+            )}
         </main>
     </>);
 }
