@@ -130,9 +130,8 @@
   cursor: pointer;
 }
 
-.profileDelete svg {
-  width: 20px;
-  height: 20px;
+.profileDelete .material-symbols-outlined {
+  font-size: 22px;
 }
 
 .profileDelete:hover {

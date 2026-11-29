@@ -30,3 +30,9 @@
 .recommendedMovie {
     cursor: pointer;
 }
+
+.reviewForm {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
