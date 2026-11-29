@@ -107,10 +107,9 @@
     justify-content: center;
 }
 
-.admin-delete svg {
-    width: 26px;
-    height: 26px;
-    display: block;
+.admin-delete .material-symbols-outlined {
+    font-size: 28px;
+    color: rgb(219, 42, 42);
 }
 
 .admin-delete:hover {

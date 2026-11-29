@@ -1,258 +1,584 @@
+/* =========================
+   CONTENEDOR GENERAL
+   ========================= */
+
 .movieMain {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
+
   margin: 0 auto;
+  padding: 0 20px 40px;
+
   box-sizing: border-box;
-  padding: 0 15px;
+}
+
+.movieLayout {
+  display: grid;
+
+  grid-template-columns:
+        minmax(0, 1fr)
+        220px;
+
+  align-items: start;
+
+  gap: 35px;
 }
 
 .movieContent {
-  width: 850px;
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* =========================
+   TITULO Y AÑO
+   ========================= */
+
+.movieHeading {
+  display: flex;
+
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 14px;
+
+  margin-bottom: 18px;
 }
 
 .movieTitle {
-  display: flex;
-  justify-content: center;
-  color: white;
-  font-size: 50px;
-  width: auto;
   margin: 0;
+
+  color: white;
+
+  font-size: 46px;
+  line-height: 1.05;
+}
+
+.movieYear {
+  padding: 5px 10px;
+
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(0, 0, 0, 0.18);
+
+  border-radius: 20px;
+
+  font-size: 19px;
+  font-weight: 600;
+}
+
+
+/* =========================
+   POSTER + TRAILER
+   ========================= */
+
+.posterTrailer {
+  display: grid;
+
+  grid-template-columns:
+        260px
+        minmax(0, 1fr);
+
+  gap: 20px;
+
+  width: 100%;
+}
+
+.posterColumn {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.moviePoster {
+  width: 260px;
+  height: 361px;
 }
 
 .moviePoster img {
-  border-radius: 25px;
+  display: block;
+
   width: 260px;
   height: 361px;
+
   object-fit: cover;
-  display: flex;
+
+  border-radius: 20px;
 }
 
 .trailerFrame {
+  width: 100%;
+  height: 421px;
+
   border: none;
-  border-radius: 25px;
-  max-width: 100%;
-  width: 550px;
-  height: 361px;
+  border-radius: 20px;
+
+  background-color: rgb(20, 20, 28);
 }
 
-.posterTrailer {
+
+/* =========================
+   FAVORITOS
+   ========================= */
+
+.buttonFav {
+  width: 100%;
+  min-height: 48px;
+
   display: flex;
-  flex-wrap: wrap;
+
+  align-items: center;
   justify-content: center;
-  gap: 20px;
-}
 
-.movieButtons {
-  display: flex;
-  justify-content: flex-start;
-  gap: 20px;
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
+  gap: 8px;
 
-.buttonFav,
-.buttonQualify {
-  border-radius: 5px;
-  padding: 12px 24px;
-  font-size: 20px;
-  background-color: rgba(120, 120, 255, 0.04);
-  border: none;
+  padding: 8px 12px;
+
   color: white;
-  transition: transform 0.2s ease;
+
+  background-color:
+          rgba(120, 120, 255, 0.06);
+
+  border:
+          1px solid rgba(255, 255, 255, 0.35);
+
+  border-radius: 10px;
+
+  font-size: 15px;
+  font-weight: bold;
+
   cursor: pointer;
+
+  transition:
+          transform 0.2s ease,
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease;
 }
 
-.buttonFav:hover,
-.buttonQualify:hover {
-  transform: scale(1.05);
+.buttonFav .material-symbols-outlined {
+  font-size: 25px;
+
+  font-variation-settings:
+          'FILL' 0;
 }
 
-.title2 {
-  color: white;
-  text-align: center;
+.buttonFav:hover {
+  transform: scale(1.03);
+
+  background-color:
+          rgba(255, 255, 255, 0.08);
 }
+
+.buttonFav.active {
+  color: rgb(255, 90, 90);
+
+  border-color:
+          rgb(219, 42, 42);
+
+  background-color:
+          rgba(219, 42, 42, 0.13);
+}
+
+.buttonFav.active
+.material-symbols-outlined {
+  font-variation-settings:
+          'FILL' 1;
+}
+
+
+/* =========================
+   DESCRIPCION
+   ========================= */
 
 .movie-description {
-  margin-top: 20px;
-  padding: 20px;
-  background-color: rgba(120, 120, 255, 0.04);
-  border-radius: 20px;
-  color: white;
   width: 100%;
+
   box-sizing: border-box;
-}
-.form-calificar-container {
+
   margin-top: 20px;
-  color: white;
-  background-color: rgba(120, 120, 255, 0.04);
   padding: 20px;
+
+  color: white;
+
+  background-color:
+          rgba(120, 120, 255, 0.04);
+
+  border-radius: 20px;
+}
+
+.movie-description p {
+  margin: 0;
+
+  line-height: 1.5;
+}
+
+
+/* =========================
+   ESCRIBIR RESEÑA
+   ========================= */
+
+.form-calificar-container {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  margin-top: 24px;
+  padding: 20px;
+
+  color: white;
+
+  background-color:
+          rgba(120, 120, 255, 0.04);
+
   border-radius: 20px;
 }
 
 .form-calificar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+
+  gap: 14px;
 }
 
-.form-calificar h3 {
+.form-calificar h2 {
   margin: 0;
+
+  text-align: center;
 }
 
-.select-calificacion {
-  padding: 6px 10px;
-  border-radius: 6px;
-  background-color: rgb(32, 32, 44);
-  color: white;
-  border: 1px solid darkred;
-  outline: none;
-  margin-left: 10px;
+
+/* =========================
+   ESTRELLAS
+   ========================= */
+
+.movieRatingStars {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
 }
+
+.movieStar {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 2px;
+
+  color: #f5c518;
+
+  background: none;
+
+  border: none;
+
+  cursor: pointer;
+
+  transition:
+          transform 0.15s ease;
+}
+
+.movieStar
+.material-symbols-outlined {
+  font-size: 36px;
+
+  font-variation-settings:
+          'FILL' 0;
+}
+
+.movieStar.active
+.material-symbols-outlined {
+  font-variation-settings:
+          'FILL' 1;
+}
+
+.movieStar:hover {
+  transform: scale(1.15);
+}
+
+
+/* =========================
+   TEXTAREA
+   ========================= */
 
 .textarea-comentario {
   width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background-color: rgba(120, 120, 255, 0.06);
-  color: white;
-  font-size: 15px;
-  resize: vertical;
+  min-height: 115px;
+
   box-sizing: border-box;
+
+  padding: 14px;
+
+  color: white;
+
+  background-color:
+          rgba(120, 120, 255, 0.06);
+
+  border:
+          1px solid rgba(255, 255, 255, 0.22);
+
+  border-radius: 12px;
+
+  font-family: inherit;
+  font-size: 15px;
+
+  resize: vertical;
+
   outline: none;
+
+  transition:
+          border-color 0.2s ease,
+          background-color 0.2s ease;
+}
+
+.textarea-comentario:focus {
+  border-color:
+          rgba(255, 255, 255, 0.65);
+
+  background-color:
+          rgba(120, 120, 255, 0.1);
 }
 
 .textarea-comentario::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color:
+          rgba(255, 255, 255, 0.5);
 }
 
+.textarea-comentario[readonly] {
+  opacity: 0.7;
+
+  cursor: pointer;
+}
+
+
+/* =========================
+   BOTON PUBLICAR
+   ========================= */
+
 .btn-publicar {
+  align-self: flex-end;
+
   padding: 10px 20px;
-  background-color: darkred;
+
   color: white;
+
+  background-color: darkred;
+
   border: none;
   border-radius: 8px;
+
   font-weight: bold;
+
   cursor: pointer;
-  align-self: flex-start;
+
   transition:
-    transform 0.2s ease,
-    background-color 0.2s ease;
+          transform 0.2s ease,
+          background-color 0.2s ease;
 }
 
 .btn-publicar:hover {
   transform: scale(1.03);
-  background-color: rgb(182, 17, 17);
+
+  background-color:
+          rgb(182, 17, 17);
 }
 
-.mensaje-login-requerido {
-  margin: 0;
-  color: #ffaaaa;
-}
+
+/* =========================
+   COMENTARIOS
+   ========================= */
 
 .seccion-comentarios {
   margin-top: 30px;
+
   color: white;
 }
 
-.lista-comentarios {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.comentario-item {
-  background-color: rgba(120, 120, 255, 0.06);
-  padding: 15px 20px;
-  border-radius: 12px;
-}
-
-.comentario-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.comentario-texto {
-  margin: 5px 0;
-  color: white;
-}
-
-.comentario-fecha {
-  opacity: 0.5;
-  font-size: 12px;
+.seccion-comentarios h2 {
+  margin-bottom: 15px;
 }
 
 .sin-comentarios {
   opacity: 0.7;
 }
 
-.movieLayout {
+.lista-comentarios {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 40px;
+  flex-direction: column;
+
+  gap: 12px;
 }
 
-.ratingStars {
+.comentario-item {
+  padding: 15px 20px;
+
+  background-color:
+          rgba(120, 120, 255, 0.06);
+
+  border-radius: 12px;
+}
+
+.comentario-header {
   display: flex;
-  justify-content: center;
-  gap: 5px;
-  margin: 15px 0;
-}
 
-.ratingStars button {
-  background: none;
-  border: none;
-  font-size: 30px;
-  cursor: pointer;
-  padding: 0;
-}
+  align-items: center;
+  justify-content: space-between;
 
-.starActive {
-  color: gold;
-}
+  gap: 15px;
 
-.starInactive {
-  color: gray;
-}
-
-.ratingStars button:hover {
-  transform: scale(1.15);
+  margin-bottom: 6px;
 }
 
 .comentario-actions {
   display: flex;
-  flex-direction: row;
+
   align-items: center;
-  gap: 8px;
+
+  gap: 10px;
 }
 
-.comentario-delete {
-  padding: 0;
-  margin: 0;
 
-  background: none;
-  border: none;
+/* =========================
+   RATING COMENTARIOS
+   ========================= */
+
+.comentario-rating {
+  display: flex;
+
+  align-items: center;
+}
+
+.comentario-rating
+.material-symbols-outlined {
+  color: #f5c518;
+
+  font-size: 20px;
+
+  font-variation-settings:
+          'FILL' 0;
+}
+
+.comentario-rating
+.material-symbols-outlined.active {
+  font-variation-settings:
+          'FILL' 1;
+}
+
+
+/* =========================
+   ELIMINAR COMENTARIO
+   ========================= */
+
+.comentario-delete {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  margin: 0;
+  padding: 0;
 
   color: white;
-  opacity: 0.85;
+
+  background: none;
+
+  border: none;
+
+  opacity: 0.75;
 
   cursor: pointer;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
 }
 
-.comentario-delete svg {
-  width: 20px;
-  height: 20px;
+.comentario-delete
+.material-symbols-outlined {
+  font-size: 22px;
 }
 
 .comentario-delete:hover {
   opacity: 1;
+
   transform: scale(1.1);
+}
+
+
+/* =========================
+   TEXTO COMENTARIO
+   ========================= */
+
+.comentario-texto {
+  margin: 5px 0;
+
+  color: white;
+}
+
+.comentario-fecha {
+  opacity: 0.5;
+
+  font-size: 12px;
+}
+
+
+/* =========================
+   RECOMENDADAS
+   ========================= */
+
+.recommendedColumn {
+  padding-top: 66px;
+}
+
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 1050px) {
+
+  .movieLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .recommendedColumn {
+    padding-top: 0;
+  }
+
+  .posterTrailer {
+    grid-template-columns:
+            260px
+            minmax(0, 1fr);
+  }
+}
+
+
+@media (max-width: 750px) {
+
+  .posterTrailer {
+    grid-template-columns: 1fr;
+  }
+
+  .posterColumn {
+    width: 260px;
+
+    margin: 0 auto;
+  }
+
+  .trailerFrame {
+    height: auto;
+
+    aspect-ratio: 16 / 9;
+  }
+
+  .movieHeading {
+    flex-wrap: wrap;
+  }
+
+  .movieTitle {
+    font-size: 36px;
+  }
 }

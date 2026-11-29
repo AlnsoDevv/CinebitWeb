@@ -236,15 +236,9 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
                             onClick={() => eliminarPelicula(pelicula._id)}
                             title="Eliminar película"
                         >
-                            <svg
-                                width="28"
-                                height="28"
-                                viewBox="0 0 24 24"
-                                fill="rgb(219, 42, 42)"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 11H8L7 9Zm2.5 2v7h2v-7h-2Zm3 0v7h2v-7h-2Z" />
-                            </svg>
+                            <span className="material-symbols-outlined">
+                                delete
+                            </span>
                         </button>
                     </div>
                 ))}

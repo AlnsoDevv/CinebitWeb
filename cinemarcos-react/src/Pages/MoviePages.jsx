@@ -2,19 +2,19 @@ import { useState } from 'react';
 import './MoviePage.css';
 import Recommended from "../components/Recommended.jsx";
 
-function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDeleteComentario, peliculas = [], onOpenMovie, onFavorito,onRequireLogin}) {
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [texto, setTexto] = useState("");
-  const [calificacion, setCalificacion] = useState(5);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!texto.trim()) return;
-
-    onAddComentario(movie._id || movie.id, texto, calificacion);
-    setTexto("");
-    setMostrarFormulario(false);
-  };
+function MoviePage({
+                       movie,
+                       currentUser,
+                       comentarios = [],
+                       onAddComentario,
+                       onDeleteComentario,
+                       peliculas = [],
+                       onOpenMovie,
+                       onFavorito,
+                       onRequireLogin
+                   }) {
+    const [texto, setTexto] = useState("");
+    const [calificacion, setCalificacion] = useState(0);
 
     const peliculaId = movie._id || movie.id;
 
@@ -22,158 +22,284 @@ function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDel
         (id) => String(id) === String(peliculaId)
     );
 
-  return (
-    <main className="movieMain">
-      <h1 className="movieTitle">{movie.title}</h1>
-        <div className="movieLayout">
-            <div className="movieContent">
+    const handleSubmit = (e) => {
+        e.preventDefault();
 
-      <section className="posterTrailer">
-        <div className="moviePoster">
-          <img src={movie.posterUrl} alt={`Póster de ${movie.title}`} />
-        </div>
+        if (!currentUser) {
+            onRequireLogin();
+            return;
+        }
 
-        <iframe
-          className="trailerFrame"
-          src={movie.trailerUrl}
-          title={`Tráiler de ${movie.title}`}
-          allowFullScreen
-        ></iframe>
-      </section>
+        if (!texto.trim() || calificacion === 0) return;
 
-      <section className="movie-description">
-        <p>{movie.description}</p>
-        <p>{movie.year}</p>
-      </section>
+        onAddComentario(
+            peliculaId,
+            texto,
+            calificacion
+        );
 
-      <div className="movieButtons">
-          <button
-              className="buttonFav"
-              onClick={() => {
-                  if (!currentUser) {
-                      onRequireLogin();
-                      return;
-                  }
+        setTexto("");
+        setCalificacion(0);
+    };
 
-                  onFavorito(peliculaId);
-              }}
-          >
-              {esFavorita ? "Quitar de favoritos" : "Añadir a favoritos"}
-          </button>
+    return (
+        <main className="movieMain">
 
-        <button
-          className="buttonQualify"
-          onClick={() => setMostrarFormulario(!mostrarFormulario)}
-        >
-          {mostrarFormulario ? "Cancelar" : "Calificar"}
-        </button>
-      </div>
+            <div className="movieLayout">
 
-      {mostrarFormulario && (
-        <section className="form-calificar-container">
-          {currentUser ? (
-            <form onSubmit={handleSubmit} className="form-calificar">
-              <h3>
-                Calificar película como <strong>{currentUser.nombre}</strong>
-              </h3>
-                <div className="ratingStars">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                            key={star}
-                            type="button"
-                            onClick={() => setCalificacion(star)}
-                            className={star <= calificacion ? "starActive" : "starInactive"}
-                        >
-                            ★
-                        </button>
-                    ))}
+                <div className="movieContent">
+
+                    <div className="movieHeading">
+                        <h1 className="movieTitle">
+                            {movie.title}
+                        </h1>
+
+                        <span className="movieYear">
+              {movie.year}
+            </span>
+                    </div>
+
+                    <section className="posterTrailer">
+
+                        <div className="posterColumn">
+
+                            <div className="moviePoster">
+                                <img
+                                    src={movie.posterUrl}
+                                    alt={`Póster de ${movie.title}`}
+                                />
+                            </div>
+
+                            <button
+                                className={`buttonFav ${
+                                    esFavorita ? "active" : ""
+                                }`}
+                                onClick={() => {
+                                    if (!currentUser) {
+                                        onRequireLogin();
+                                        return;
+                                    }
+
+                                    onFavorito(peliculaId);
+                                }}
+                                title={
+                                    esFavorita
+                                        ? "Quitar de favoritos"
+                                        : "Añadir a favoritos"
+                                }
+                                aria-pressed={!!esFavorita}
+                            >
+                <span className="material-symbols-outlined">
+                  favorite
+                </span>
+
+                                <span>
+                  {esFavorita
+                      ? "En favoritos"
+                      : "Añadir a favoritos"}
+                </span>
+                            </button>
+
+                        </div>
+
+                        <iframe
+                            className="trailerFrame"
+                            src={movie.trailerUrl}
+                            title={`Tráiler de ${movie.title}`}
+                            allowFullScreen
+                        ></iframe>
+
+                    </section>
+
+                    <section className="movie-description">
+                        <p>{movie.description}</p>
+                    </section>
+
+                    <section className="form-calificar-container">
+
+                        <div className="form-calificar">
+
+                            <h2>Tu reseña</h2>
+
+                            <div className="movieRatingStars">
+
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <button
+                                        key={star}
+                                        type="button"
+                                        className={`movieStar ${
+                                            star <= calificacion
+                                                ? "active"
+                                                : ""
+                                        }`}
+                                        onClick={() => {
+                                            if (!currentUser) {
+                                                onRequireLogin();
+                                                return;
+                                            }
+
+                                            setCalificacion(star);
+                                        }}
+                                        title={
+                                            currentUser
+                                                ? `${star} estrellas`
+                                                : "Inicia sesión para calificar"
+                                        }
+                                        aria-label={
+                                            currentUser
+                                                ? `${star} estrellas`
+                                                : "Inicia sesión para calificar"
+                                        }
+                                    >
+                    <span className="material-symbols-outlined">
+                      star
+                    </span>
+                                    </button>
+                                ))}
+
+                            </div>
+
+                            {currentUser && (
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="reviewForm"
+                                >
+                  <textarea
+                      rows="4"
+                      placeholder="Escribe tu reseña u opinión sobre la película..."
+                      value={texto}
+                      onChange={(e) => setTexto(e.target.value)}
+                      required
+                      className="textarea-comentario"
+                  />
+
+                                    <button
+                                        type="submit"
+                                        className="btn-publicar"
+                                    >
+                                        Publicar reseña
+                                    </button>
+                                </form>
+                            )}
+
+                        </div>
+
+                    </section>
+
+                    <section className="seccion-comentarios">
+
+                        <h2>
+                            Reseñas y Comentarios ({comentarios.length})
+                        </h2>
+
+                        {comentarios.length === 0 ? (
+
+                            <p className="sin-comentarios">
+                                No hay comentarios disponibles :p
+                            </p>
+
+                        ) : (
+
+                            <div className="lista-comentarios">
+
+                                {comentarios.map((c) => {
+
+                                    const usuarioActualId =
+                                        currentUser?._id ||
+                                        currentUser?.id;
+
+                                    const puedeBorrar =
+                                        currentUser &&
+                                        (
+                                            currentUser.rol === "admin" ||
+                                            (
+                                                c.usuarioId &&
+                                                String(c.usuarioId) ===
+                                                String(usuarioActualId)
+                                            )
+                                        );
+
+                                    return (
+                                        <article
+                                            key={c._id || c.id}
+                                            className="comentario-item"
+                                        >
+
+                                            <div className="comentario-header">
+
+                                                <strong>
+                                                    {c.usuario}
+                                                </strong>
+
+                                                <div className="comentario-actions">
+
+                                                    <div className="comentario-rating">
+
+                                                        {[1, 2, 3, 4, 5].map((star) => (
+                                                            <span
+                                                                key={star}
+                                                                className={`material-symbols-outlined ${
+                                                                    star <= c.rating
+                                                                        ? "active"
+                                                                        : ""
+                                                                }`}
+                                                            >
+                                star
+                              </span>
+                                                        ))}
+
+                                                    </div>
+
+                                                    {puedeBorrar && (
+                                                        <button
+                                                            className="comentario-delete"
+                                                            onClick={() =>
+                                                                onDeleteComentario(c._id)
+                                                            }
+                                                            title="Eliminar comentario"
+                                                            aria-label="Eliminar comentario"
+                                                        >
+                              <span className="material-symbols-outlined">
+                                delete
+                              </span>
+                                                        </button>
+                                                    )}
+
+                                                </div>
+
+                                            </div>
+
+                                            <p className="comentario-texto">
+                                                {c.texto}
+                                            </p>
+
+                                            <small className="comentario-fecha">
+                                                {c.fecha}
+                                            </small>
+
+                                        </article>
+                                    );
+                                })}
+
+                            </div>
+                        )}
+
+                    </section>
+
                 </div>
-              <textarea
-                rows="3"
-                placeholder="Escribe tu reseña u opinión sobre la película..."
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                required
-                className="textarea-comentario"
-              />
-              <button type="submit" className="btn-publicar">
-                Publicar Comentario
-              </button>
-            </form>
-          ) : (
-            <p className="mensaje-login-requerido">
-              Debes iniciar sesión para calificar y comentar.
-            </p>
-          )}
-        </section>
-      )}
 
-      <section className="seccion-comentarios">
-        <h2>Reseñas y Comentarios ({comentarios.length})</h2>
-        {comentarios.length === 0 ? (
-          <p className="sin-comentarios">No hay comentarios disponibles :p</p>
-        ) : (
-          <div className="lista-comentarios">
-              {comentarios.map((c) => {
-                  const puedeBorrar =
-                      currentUser &&
-                      (
-                          currentUser.rol === "admin" ||
-                          (
-                              c.usuarioId &&
-                              String(c.usuarioId) === String(currentUser.id)
-                          )
-                      );
+                <div className="recommendedColumn">
+                    <Recommended
+                        currentMovieId={peliculaId}
+                        peliculas={peliculas}
+                        onOpenMovie={onOpenMovie}
+                    />
+                </div>
 
-                  return (
-                      <div key={c.id || c._id} className="comentario-item">
-                          <div className="comentario-header">
-                              <strong>{c.usuario}</strong>
-
-                              <div className="comentario-actions">
-                                  <span>{"★".repeat(c.rating)}</span>
-
-                                  {puedeBorrar && (
-                                      <button
-                                          className="comentario-delete"
-                                          onClick={() => onDeleteComentario(c._id)}
-                                          title="Eliminar comentario"
-                                      >
-                                          <svg
-                                              viewBox="0 0 24 24"
-                                              fill="none"
-                                              stroke="currentColor"
-                                              strokeWidth="2.2"
-                                              strokeLinecap="round"
-                                              strokeLinejoin="round"
-                                          >
-                                              <path d="M3 6h18" />
-                                              <path d="M8 6V4h8v2" />
-                                              <path d="M19 6l-1 14H6L5 6" />
-                                              <path d="M10 11v6" />
-                                              <path d="M14 11v6" />
-                                          </svg>
-                                      </button>
-                                  )}
-                              </div>
-                          </div>
-
-                          <p className="comentario-texto">{c.texto}</p>
-                          <small className="comentario-fecha">{c.fecha}</small>
-                      </div>
-                  );
-              })}
-          </div>
-        )}
-      </section>
             </div>
-            <Recommended
-                currentMovieId={movie._id || movie.id}
-                peliculas={peliculas}
-                onOpenMovie={onOpenMovie}
-            /> </div>
-    </main>
-  );
+
+        </main>
+    );
 }
 
 export default MoviePage;
