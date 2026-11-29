@@ -273,22 +273,29 @@ h2 {
         margin: 20px 0;
     }
 
-    .homeSection {
-        padding: 10px 22px;
+.homeSections {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
 
-        background-color: white;
-        color: rgb(219, 42, 42);
+.homeSection {
+    padding: 10px 22px;
 
-        border: 2px solid rgb(219, 42, 42);
-        border-radius: 25px;
+    background-color: rgb(219, 42, 42);
+    color: white;
 
-        font-size: 15px;
-        font-weight: bold;
+    border: 2px solid rgb(219, 42, 42);
+    border-radius: 25px;
 
-        cursor: pointer;
-    }
+    font-size: 15px;
+    font-weight: bold;
 
-    .homeSection.active {
-        background-color: rgb(219, 42, 42);
-        color: white;
-    }
+    cursor: pointer;
+}
+
+.homeSection.active {
+    background-color: white;
+    color: rgb(219, 42, 42);
+}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './MoviePage.css';
 import Recommended from "../components/Recommended.jsx";
 
-function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDeleteComentario, peliculas = [], onOpenMovie}) {
+function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDeleteComentario, peliculas = [], onOpenMovie, onFavorito,onRequireLogin}) {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [texto, setTexto] = useState("");
   const [calificacion, setCalificacion] = useState(5);
@@ -15,6 +15,12 @@ function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDel
     setTexto("");
     setMostrarFormulario(false);
   };
+
+    const peliculaId = movie._id || movie.id;
+
+    const esFavorita = currentUser?.favoritos?.some(
+        (id) => String(id) === String(peliculaId)
+    );
 
   return (
     <main className="movieMain">
@@ -41,7 +47,19 @@ function MoviePage({movie, currentUser, comentarios = [], onAddComentario, onDel
       </section>
 
       <div className="movieButtons">
-        <button className="buttonFav">Añadir a favoritos</button>
+          <button
+              className="buttonFav"
+              onClick={() => {
+                  if (!currentUser) {
+                      onRequireLogin();
+                      return;
+                  }
+
+                  onFavorito(peliculaId);
+              }}
+          >
+              {esFavorita ? "Quitar de favoritos" : "Añadir a favoritos"}
+          </button>
 
         <button
           className="buttonQualify"

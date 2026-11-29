@@ -16,14 +16,11 @@ function App() {
   const [selectedGenre, setSelectedGenre] = useState("Todos");
   const [sortBy, setSortBy] = useState("recientes");
   const [seccionInicio, setSeccionInicio] = useState("explorar");
-
   const [currentUser, setCurrentUser] = useState(null);
   const [comentarios, setComentarios] = useState([]);
-
   const [peliculas, setPeliculas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
-
   const [vista, setVista] = useState("home");
   const [selectedMovieId, setSelectedMovieId] = useState(null);
 
@@ -38,7 +35,8 @@ function App() {
             id: data._id,
             nombre: data.email.split("@")[0],
             email: data.email,
-            rol: data.rol
+            rol: data.rol,
+            favoritos: data.favoritos || []
           });
         }
       } catch (err) {
@@ -136,6 +134,26 @@ useEffect(() => {
     alert(err.message);
   }
 };
+  const handleFavorito = async (peliculaId) => {
+    try {
+      const res = await fetch(`/api/favoritos/${peliculaId}`, {
+        method: "PATCH"
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Error al actualizar favoritos");
+      }
+
+      setCurrentUser(actual => ({
+        ...actual,
+        favoritos: data.favoritos
+      }));
+    } catch (err) {
+      alert(err.message);
+    }
+  };
 
   const handleDeleteComentario = async (comentarioId) => {
     const confirmar = window.confirm(
@@ -246,6 +264,7 @@ useEffect(() => {
             setSelectedMovieId(id);
             setVista("home");
           }}
+          onFavorito={handleFavorito}
         />
       </>
     );
@@ -300,6 +319,8 @@ useEffect(() => {
             onDeleteComentario={handleDeleteComentario}
             peliculas={peliculas}
             onOpenMovie={handleOpenMovie}
+            onFavorito={handleFavorito}
+            onRequireLogin={() => setVista("signin")}
         />
       </>
     );

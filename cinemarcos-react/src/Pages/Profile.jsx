@@ -1,8 +1,13 @@
 import './profile.css';
 
-function Profile({currentUser, comentarios, peliculas, onOpenMovie, onDeleteComentario}) {
+function Profile({currentUser, comentarios, peliculas, onOpenMovie, onDeleteComentario, onFavorito}) {
   const buscarPelicula = (peliculaId) =>
       peliculas.find((pelicula) => String(pelicula._id || pelicula.id) === String(peliculaId));
+  const peliculasFavoritas = peliculas.filter((pelicula) =>
+      currentUser.favoritos?.some(
+          (id) => String(id) === String(pelicula._id || pelicula.id)
+      )
+  );
 
     return (
     <main className="profilePage">
@@ -18,7 +23,43 @@ function Profile({currentUser, comentarios, peliculas, onOpenMovie, onDeleteCome
           </span>
         </div>
       </section>
- 
+
+      <section className="profileFavorites">
+        <h2>Mis favoritos ({peliculasFavoritas.length})</h2>
+
+        {peliculasFavoritas.length === 0 ? (
+            <p className="profileEmpty">Todavía no tienes películas favoritas.</p>
+        ) : (
+            <div className="profileFavoritesList">
+              {peliculasFavoritas.map((pelicula) => (
+                  <article
+                      className="profileFavorite"
+                      key={pelicula._id || pelicula.id}
+                  >
+                    <button
+                        className="profileFavoriteMovie"
+                        onClick={() => onOpenMovie(pelicula._id || pelicula.id)}
+                    >
+                      <img
+                          src={pelicula.posterUrl}
+                          alt={`Póster de ${pelicula.title}`}
+                      />
+
+                      <span>{pelicula.title}</span>
+                    </button>
+
+                    <button
+                        className="profileFavoriteRemove"
+                        onClick={() => onFavorito(pelicula._id || pelicula.id)}
+                    >
+                      Quitar
+                    </button>
+                  </article>
+              ))}
+            </div>
+        )}
+      </section>
+
       <section className="profileReviews">
         <h2>Mis reseñas ({comentarios.length})</h2>
  

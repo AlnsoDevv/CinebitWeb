@@ -30,7 +30,8 @@ function SignIn({ onLogin, onNavigateRegister }) {
         id: data._id,
         nombre: nombreUsuario,
         email: data.email,
-        rol: data.rol
+        rol: data.rol,
+        favoritos: data.favoritos || []
       });
     } catch (err) {
       setError(err.message);

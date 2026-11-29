@@ -139,3 +139,57 @@
   opacity: 1;
   transform: scale(1.1);
 }
+
+.profileFavorites {
+  margin-bottom: 35px;
+}
+
+.profileFavorites h2 {
+  margin-bottom: 15px;
+}
+
+.profileFavoritesList {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.profileFavorite {
+  width: 150px;
+}
+
+.profileFavoriteMovie {
+  width: 100%;
+  padding: 0;
+
+  background: none;
+  border: none;
+
+  color: white;
+  cursor: pointer;
+  text-align: left;
+}
+
+.profileFavoriteMovie img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+
+.profileFavoriteMovie span {
+  font-weight: bold;
+}
+
+.profileFavoriteRemove {
+  margin-top: 7px;
+
+  background: none;
+  border: none;
+
+  color: rgb(219, 42, 42);
+  cursor: pointer;
+  padding: 0;
+}

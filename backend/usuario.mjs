@@ -17,6 +17,14 @@ const esquema = new mongoose.Schema({
     type: String,
     enum: ['usuario', 'admin'],
     default: 'usuario'
+  },
+
+  favoritos: {
+    type: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Pelicula'
+    }],
+    default: []
   }
 }, { timestamps: true });
 

@@ -121,7 +121,8 @@ app.post('/api/login', limiteLogin, async (req, res, next) => {
       res.status(200).json({
         _id: u._id,
         email: u.email,
-        rol: u.rol
+        rol: u.rol,
+        favoritos: u.favoritos
       });
     });
   });
@@ -188,7 +189,8 @@ app.post('/api/registro', async (req, res, next) => {
       res.status(201).json({
         _id: nuevo._id,
         email: nuevo.email,
-        rol: nuevo.rol
+        rol: nuevo.rol,
+        favoritos: nuevo.favoritos
       });
     });
   });
@@ -215,8 +217,49 @@ function convertirYoutubeEmbed(url) {
 }
 
 app.get('/api/me', requiereUsuario, (req, res) => {
-  res.json({ _id: req.usuario._id, email: req.usuario.email, rol: req.usuario.rol });
+  res.json({_id: req.usuario._id, email: req.usuario.email, rol: req.usuario.rol, favoritos: req.usuario.favoritos});
 });
+
+app.patch(
+    '/api/favoritos/:peliculaId',
+    requiereUsuario,
+    async (req, res) => {
+      const { peliculaId } = req.params;
+
+      if (!mongoose.isObjectIdOrHexString(peliculaId)) {
+        return res.status(400).json({
+          error: 'ID de pelicula invalido'
+        });
+      }
+
+      const pelicula = await Pelicula.findById(peliculaId);
+
+      if (!pelicula) {
+        return res.status(404).json({
+          error: 'Pelicula no encontrada'
+        });
+      }
+
+      const yaEsFavorita = req.usuario.favoritos.some(
+          (id) => String(id) === String(peliculaId)
+      );
+
+      if (yaEsFavorita) {
+        req.usuario.favoritos = req.usuario.favoritos.filter(
+            (id) => String(id) !== String(peliculaId)
+        );
+      } else {
+        req.usuario.favoritos.push(peliculaId);
+      }
+
+      await req.usuario.save();
+
+      res.status(200).json({
+        favoritos: req.usuario.favoritos,
+        esFavorita: !yaEsFavorita
+      });
+    }
+);
 
 app.get(
     '/api/usuarios',
@@ -403,3 +446,4 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor escuchando en http://localhost:${PORT}`);
 });
+
