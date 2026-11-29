@@ -10,6 +10,7 @@ import './Styles/index.css';
 import './Styles/catalogue.css';
 import GenreRow from './components/GenreRow.jsx';
 import Admin from './Pages/Admin.jsx';
+import Footer from './components/Footer.jsx';
 
 function App() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -196,6 +197,7 @@ function App() {
 
     const handleNavigate = (nuevaVista) => {
         setVista(nuevaVista);
+
         if (nuevaVista === "home") {
             setSelectedMovieId(null);
         }
@@ -223,7 +225,9 @@ function App() {
             if (sortBy === "az") return a.title.localeCompare(b.title);
             if (sortBy === "estreno") return b.year - a.year;
             if (sortBy === "rating") return b.rating - a.rating;
-            return String(b._id || b.id || '').localeCompare(String(a._id || a.id || ''));
+
+            return String(b._id || b.id || '')
+                .localeCompare(String(a._id || a.id || ''));
         });
 
     const generos = [
@@ -236,7 +240,9 @@ function App() {
         ).length > 8
     );
 
-    const sinFiltros = searchTerm === "" && selectedGenre === "Todos";
+    const sinFiltros =
+        searchTerm === "" &&
+        selectedGenre === "Todos";
 
     if (vista === "signin") {
         return (<>
@@ -247,10 +253,13 @@ function App() {
                 onLogout={handleLogout}
                 onNavigate={handleNavigate}
             />
+
             <SignIn
                 onLogin={handleLogin}
                 onNavigateRegister={() => setVista("register")}
             />
+
+            <Footer />
         </>);
     }
 
@@ -263,10 +272,13 @@ function App() {
                 onLogout={handleLogout}
                 onNavigate={handleNavigate}
             />
+
             <Register
                 onRegisterSuccess={handleLogin}
                 onNavigateLogin={() => setVista("signin")}
             />
+
+            <Footer />
         </>);
     }
 
@@ -279,9 +291,12 @@ function App() {
                 onLogout={handleLogout}
                 onNavigate={handleNavigate}
             />
+
             <Profile
                 currentUser={currentUser}
-                comentarios={comentarios.filter((c) => c.usuario === currentUser.nombre)}
+                comentarios={comentarios.filter(
+                    (c) => c.usuario === currentUser.nombre
+                )}
                 onDeleteComentario={handleDeleteComentario}
                 peliculas={peliculas}
                 onOpenMovie={(id) => {
@@ -290,6 +305,8 @@ function App() {
                 }}
                 onFavorito={handleFavorito}
             />
+
+            <Footer />
         </>);
     }
 
@@ -306,7 +323,10 @@ function App() {
             <Admin
                 peliculas={peliculas}
                 onPeliculaCreada={(nueva) => {
-                    setPeliculas((actuales) => [...actuales, nueva]);
+                    setPeliculas((actuales) => [
+                        ...actuales,
+                        nueva
+                    ]);
                 }}
                 onPeliculaEliminada={(id) => {
                     setPeliculas((actuales) =>
@@ -317,6 +337,8 @@ function App() {
                     );
                 }}
             />
+
+            <Footer />
         </>);
     }
 
@@ -335,7 +357,9 @@ function App() {
                 movie={movie}
                 currentUser={currentUser}
                 comentarios={comentarios.filter(
-                    (c) => String(c.peliculaId) === String(movie._id || movie.id)
+                    (c) =>
+                        String(c.peliculaId) ===
+                        String(movie._id || movie.id)
                 )}
                 onAddComentario={handleAddComentario}
                 onDeleteComentario={handleDeleteComentario}
@@ -345,6 +369,8 @@ function App() {
                 onRequireLogin={() => setVista("signin")}
                 onGenreClick={handleGenreFromMovie}
             />
+
+            <Footer />
         </>);
     }
 
@@ -361,7 +387,11 @@ function App() {
             <div className="homeSections">
                 <div className="homeSections">
                     <button
-                        className={seccionInicio === "explorar" ? "homeSection active" : "homeSection"}
+                        className={
+                            seccionInicio === "explorar"
+                                ? "homeSection active"
+                                : "homeSection"
+                        }
                         onClick={() => {
                             setSeccionInicio("explorar");
                             setSelectedGenre("Todos");
@@ -372,7 +402,11 @@ function App() {
                     </button>
 
                     <button
-                        className={seccionInicio === "todas" ? "homeSection active" : "homeSection"}
+                        className={
+                            seccionInicio === "todas"
+                                ? "homeSection active"
+                                : "homeSection"
+                        }
                         onClick={() => {
                             setSeccionInicio("todas");
                             setFilterOpen(false);
@@ -407,11 +441,23 @@ function App() {
             )}
 
             {cargando ? (
-                <p style={{color: "white", textAlign: "center", margin: "40px"}}>
+                <p
+                    style={{
+                        color: "white",
+                        textAlign: "center",
+                        margin: "40px"
+                    }}
+                >
                     Cargando catálogo...
                 </p>
             ) : error ? (
-                <p style={{color: "#ff6b6b", textAlign: "center", margin: "40px"}}>
+                <p
+                    style={{
+                        color: "#ff6b6b",
+                        textAlign: "center",
+                        margin: "40px"
+                    }}
+                >
                     {error}
                 </p>
             ) : seccionInicio === "explorar" && sinFiltros ? (<>
@@ -441,6 +487,8 @@ function App() {
                 </section>
             )}
         </main>
+
+        <Footer />
     </>);
 }
 
