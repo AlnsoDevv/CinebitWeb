@@ -8,9 +8,10 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
     const [busquedaPelicula, setBusquedaPelicula] = useState("");
     const [formPelicula, setFormPelicula] = useState({
         title: "",
-        genre: "",
+        genre1: "",
+        genre2: "",
+        genre3: "",
         year: "",
-        rating: "",
         posterUrl: "",
         trailerUrl: "",
         description: ""
@@ -85,9 +86,18 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    ...formPelicula,
+                    title: formPelicula.title,
+                    genres: [
+                        formPelicula.genre1,
+                        formPelicula.genre2,
+                        formPelicula.genre3
+                    ]
+                        .map((genero) => genero.trim())
+                        .filter(Boolean),
                     year: Number(formPelicula.year),
-                    rating: Number(formPelicula.rating)
+                    posterUrl: formPelicula.posterUrl,
+                    trailerUrl: formPelicula.trailerUrl,
+                    description: formPelicula.description
                 })
             });
 
@@ -101,9 +111,10 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
 
             setFormPelicula({
                 title: "",
-                genre: "",
+                genre1: "",
+                genre2: "",
+                genre3: "",
                 year: "",
-                rating: "",
                 posterUrl: "",
                 trailerUrl: "",
                 description: ""
@@ -138,6 +149,36 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
         }
     };
 
+    const vaciarContenido = async () => {
+        const confirmacion = window.prompt(
+            'Esto eliminará todas las películas, reseñas y favoritos. Escribe BORRAR TODO para continuar.'
+        );
+
+        if (confirmacion !== 'BORRAR TODO') return;
+
+        try {
+            const res = await fetch('/api/admin/vaciar-contenido', {
+                method: 'DELETE'
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(
+                    data.error || 'No se pudo vaciar el contenido'
+                );
+            }
+
+            alert(
+                `Contenido eliminado: ${data.peliculasEliminadas} películas y ${data.comentariosEliminados} reseñas.`
+            );
+
+            window.location.reload();
+        } catch (err) {
+            alert(err.message);
+        }
+    };
+
     const peliculasFiltradas = peliculas.filter((pelicula) =>
         pelicula.title
             .toLowerCase()
@@ -163,11 +204,25 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
                     />
 
                     <input
-                        name="genre"
-                        placeholder="Género"
-                        value={formPelicula.genre}
+                        name="genre1"
+                        placeholder="Género 1"
+                        value={formPelicula.genre1}
                         onChange={handlePeliculaChange}
                         required
+                    />
+
+                    <input
+                        name="genre2"
+                        placeholder="Género 2 (opcional)"
+                        value={formPelicula.genre2}
+                        onChange={handlePeliculaChange}
+                    />
+
+                    <input
+                        name="genre3"
+                        placeholder="Género 3 (opcional)"
+                        value={formPelicula.genre3}
+                        onChange={handlePeliculaChange}
                     />
 
                     <input
@@ -175,18 +230,6 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
                         type="number"
                         placeholder="Año"
                         value={formPelicula.year}
-                        onChange={handlePeliculaChange}
-                        required
-                    />
-
-                    <input
-                        name="rating"
-                        type="number"
-                        min="0"
-                        max="10"
-                        step="0.1"
-                        placeholder="Rating 0-10"
-                        value={formPelicula.rating}
                         onChange={handlePeliculaChange}
                         required
                     />
@@ -270,6 +313,24 @@ function Admin({peliculas, onPeliculaCreada, onPeliculaEliminada}) {
                         </select>
                     </div>
                 ))}
+            </section>
+            <section className="admin-section admin-danger-section">
+                <h2>Vaciar contenido</h2>
+
+                <p>
+                    Elimina todas las películas, reseñas y favoritos de Cinebit.
+                </p>
+
+                <button
+                    className="admin-danger-button"
+                    onClick={vaciarContenido}
+                >
+        <span className="material-symbols-outlined">
+            delete_forever
+        </span>
+
+                    Vaciar contenido
+                </button>
             </section>
         </main>
     );

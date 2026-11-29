@@ -48,12 +48,22 @@ h2{
 }
 
 
-.star{
-    color: gold;
+.stars {
+    font-size: 31px;
 }
 
-.star-off{
-    color: #645710;
+.ratingStar {
+    display: inline-block;
+    background: linear-gradient(
+            to right,
+            gold 0%,
+            gold var(--fill),
+            #645710 var(--fill),
+            #645710 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .year{

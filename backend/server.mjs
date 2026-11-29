@@ -21,6 +21,7 @@ app.use(cors({
   origin: 'http://localhost:5173',
   credentials: true
 }));
+
 app.use(express.json());
 
 if (produccion) app.set('trust proxy', 1);
@@ -45,10 +46,13 @@ async function requiereUsuario(req, res, next) {
   if (!req.session.userId) {
     return res.status(401).json({ error: 'Iniciar sesion' });
   }
+
   const u = await Usuario.findById(req.session.userId);
+
   if (!u) {
     return res.status(401).json({ error: 'Sesion invalida' });
   }
+
   req.usuario = u;
   next();
 }
@@ -57,7 +61,31 @@ function requiereAdmin(req, res, next) {
   if (req.usuario.rol !== 'admin') {
     return res.status(403).json({ error: 'Sin permiso' });
   }
+
   next();
+}
+
+async function actualizarRatingPelicula(peliculaId) {
+  const comentariosPelicula = await Comentario.find({
+    peliculaId: String(peliculaId)
+  });
+
+  if (comentariosPelicula.length === 0) {
+    await Pelicula.findByIdAndUpdate(peliculaId, { rating: 0 });
+    return 0;
+  }
+
+  const suma = comentariosPelicula.reduce(
+      (total, comentario) => total + Number(comentario.rating),
+      0
+  );
+
+  const promedio = suma / comentariosPelicula.length;
+  const rating = Number(promedio.toFixed(1));
+
+  await Pelicula.findByIdAndUpdate(peliculaId, { rating });
+
+  return rating;
 }
 
 const limiteLogin = rateLimit({
@@ -197,19 +225,19 @@ app.post('/api/registro', async (req, res, next) => {
 });
 
 function convertirYoutubeEmbed(url) {
-  if (!url) return "";
+  if (!url) return '';
 
-  if (url.includes("youtube.com/embed/")) {
+  if (url.includes('youtube.com/embed/')) {
     return url;
   }
 
-  if (url.includes("youtu.be/")) {
-    const partes = url.split("youtu.be/");
+  if (url.includes('youtu.be/')) {
+    const partes = url.split('youtu.be/');
     return `https://www.youtube.com/embed/${partes[1]}`;
   }
 
-  if (url.includes("youtube.com/watch?v=")) {
-    const partes = url.split("watch?v=");
+  if (url.includes('youtube.com/watch?v=')) {
+    const partes = url.split('watch?v=');
     return `https://www.youtube.com/embed/${partes[1]}`;
   }
 
@@ -217,7 +245,12 @@ function convertirYoutubeEmbed(url) {
 }
 
 app.get('/api/me', requiereUsuario, (req, res) => {
-  res.json({_id: req.usuario._id, email: req.usuario.email, rol: req.usuario.rol, favoritos: req.usuario.favoritos});
+  res.json({
+    _id: req.usuario._id,
+    email: req.usuario.email,
+    rol: req.usuario.rol,
+    favoritos: req.usuario.favoritos
+  });
 });
 
 app.patch(
@@ -279,7 +312,6 @@ app.patch(
     requiereUsuario,
     requiereAdmin,
     async (req, res) => {
-
       const { rol } = req.body ?? {};
 
       if (!['usuario', 'admin'].includes(rol)) {
@@ -293,7 +325,9 @@ app.patch(
       const usuario = await Usuario.findById(req.params.usuarioId);
 
       if (!usuario) {
-        return res.status(404).json({ error: 'Usuario no encontrado' });
+        return res.status(404).json({
+          error: 'Usuario no encontrado'
+        });
       }
 
       usuario.rol = rol;
@@ -310,22 +344,51 @@ app.patch(
 app.post('/api/logout', (req, res, next) => {
   req.session.destroy(err => {
     if (err) return next(err);
-    res.clearCookie('sid', { path: '/', httpOnly: true, sameSite: 'lax', secure: produccion });
+
+    res.clearCookie('sid', {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: produccion
+    });
+
     res.status(204).end();
   });
 });
 
 app.get('/api/comentarios', async (req, res) => {
-  const comentarios = await Comentario.find().sort({ createdAt: -1 });
+  const comentarios = await Comentario.find()
+      .sort({ createdAt: -1 });
+
   res.json(comentarios);
 });
-
 
 app.post('/api/comentarios', requiereUsuario, async (req, res) => {
   const { peliculaId, texto, rating } = req.body ?? {};
 
-  if (!peliculaId || typeof texto !== 'string' || !texto.trim() || typeof rating !== 'number') {
-    return res.status(400).json({ error: 'Datos de comentario invalidos' });
+  if (
+      !peliculaId ||
+      typeof texto !== 'string' ||
+      !texto.trim() ||
+      typeof rating !== 'number'
+  ) {
+    return res.status(400).json({
+      error: 'Datos de comentario invalidos'
+    });
+  }
+
+  if (!mongoose.isObjectIdOrHexString(peliculaId)) {
+    return res.status(400).json({
+      error: 'ID de pelicula invalido'
+    });
+  }
+
+  const pelicula = await Pelicula.findById(peliculaId);
+
+  if (!pelicula) {
+    return res.status(404).json({
+      error: 'Pelicula no encontrada'
+    });
   }
 
   const nuevo = await Comentario.create({
@@ -334,8 +397,10 @@ app.post('/api/comentarios', requiereUsuario, async (req, res) => {
     texto: texto.trim(),
     rating: Math.min(5, Math.max(1, rating)),
     fecha: new Date().toLocaleDateString(),
-    usuarioId: req.usuario._id,
+    usuarioId: req.usuario._id
   });
+
+  await actualizarRatingPelicula(peliculaId);
 
   res.status(201).json(nuevo);
 });
@@ -347,7 +412,9 @@ app.delete(
       const { comentarioId } = req.params;
 
       if (!mongoose.isObjectIdOrHexString(comentarioId)) {
-        return res.status(400).json({ error: 'ID invalido' });
+        return res.status(400).json({
+          error: 'ID invalido'
+        });
       }
 
       const comentario = await Comentario.findById(comentarioId);
@@ -362,7 +429,8 @@ app.delete(
 
       const esAutor =
           comentario.usuarioId &&
-          String(comentario.usuarioId) === String(req.usuario._id);
+          String(comentario.usuarioId) ===
+          String(req.usuario._id);
 
       if (!esAdmin && !esAutor) {
         return res.status(403).json({
@@ -370,7 +438,10 @@ app.delete(
         });
       }
 
+      const peliculaId = comentario.peliculaId;
+
       await comentario.deleteOne();
+      await actualizarRatingPelicula(peliculaId);
 
       res.status(204).end();
     }
@@ -378,8 +449,11 @@ app.delete(
 
 app.param('id', (req, res, next) => {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) {
-    return res.status(400).json({ error: 'ID invalido' });
+    return res.status(400).json({
+      error: 'ID invalido'
+    });
   }
+
   next();
 });
 
@@ -394,56 +468,200 @@ app.get('/api/peliculas', async (req, res) => {
 
 app.get('/api/peliculas/:id', async (req, res) => {
   const pelicula = await Pelicula.findById(req.params.id);
+
   if (!pelicula) {
-    return res.status(404).json({ error: 'No existe' });
+    return res.status(404).json({
+      error: 'No existe'
+    });
   }
+
   res.json(pelicula);
 });
 
-app.post('/api/peliculas', requiereUsuario, requiereAdmin, async (req, res) => {
-  const { title, genre, year, rating, posterUrl, trailerUrl, description } = req.body ?? {};
+app.post(
+    '/api/peliculas',
+    requiereUsuario,
+    requiereAdmin,
+    async (req, res) => {
+      try {
+        const {
+          title,
+          genres,
+          year,
+          posterUrl,
+          trailerUrl,
+          description
+        } = req.body ?? {};
 
-  if (typeof title !== 'string' || !title.trim()) {
-    return res.status(400).json({ error: 'Titulo invalido' });
-  }
+        if (
+            typeof title !== 'string' ||
+            !title.trim()
+        ) {
+          return res.status(400).json({
+            error: 'Titulo invalido'
+          });
+        }
 
-  const nueva = await Pelicula.create({
-    title: title.trim(),
-    genre,
-    year,
-    rating,
-    posterUrl,
-    trailerUrl: convertirYoutubeEmbed(trailerUrl),
-    description
-  });
+        if (!Array.isArray(genres)) {
+          return res.status(400).json({
+            error: 'Los generos deben enviarse como una lista'
+          });
+        }
 
-  res.status(201).json(nueva);
-});
+        const generosLimpios = genres
+            .filter(
+                (genero) =>
+                    typeof genero === 'string'
+            )
+            .map((genero) => genero.trim())
+            .filter(Boolean);
 
-app.delete('/api/peliculas/:id', requiereUsuario, requiereAdmin, async (req, res) => {
-  const borrado = await Pelicula.findByIdAndDelete(req.params.id);
-  if (!borrado) {
-    return res.status(404).json({ error: 'No existe' });
-  }
-  res.status(204).end();
-});
+        if (
+            generosLimpios.length < 1 ||
+            generosLimpios.length > 3
+        ) {
+          return res.status(400).json({
+            error: 'Una pelicula debe tener entre 1 y 3 generos'
+          });
+        }
+
+        if (!Number.isInteger(Number(year))) {
+          return res.status(400).json({
+            error: 'Año invalido'
+          });
+        }
+
+        if (
+            typeof posterUrl !== 'string' ||
+            !posterUrl.trim()
+        ) {
+          return res.status(400).json({
+            error: 'Poster invalido'
+          });
+        }
+
+        const nueva = await Pelicula.create({
+          title: title.trim(),
+          genres: generosLimpios,
+          year: Number(year),
+          posterUrl: posterUrl.trim(),
+          trailerUrl: convertirYoutubeEmbed(
+              trailerUrl
+          ),
+          description:
+              typeof description === 'string'
+                  ? description.trim()
+                  : ''
+        });
+
+        res.status(201).json(nueva);
+      } catch (err) {
+        console.error(
+            'Error al crear pelicula:',
+            err
+        );
+
+        res.status(400).json({
+          error:
+              err.message ||
+              'Error al crear pelicula'
+        });
+      }
+    }
+);
+
+app.delete(
+    '/api/peliculas/:id',
+    requiereUsuario,
+    requiereAdmin,
+    async (req, res) => {
+      const borrado =
+          await Pelicula.findByIdAndDelete(
+              req.params.id
+          );
+
+      if (!borrado) {
+        return res.status(404).json({
+          error: 'No existe'
+        });
+      }
+
+      res.status(204).end();
+    }
+);
+
+app.delete(
+    '/api/admin/vaciar-contenido',
+    requiereUsuario,
+    requiereAdmin,
+    async (req, res) => {
+      try {
+        const [
+          peliculasEliminadas,
+          comentariosEliminados
+        ] = await Promise.all([
+          Pelicula.deleteMany({}),
+          Comentario.deleteMany({})
+        ]);
+
+        await Usuario.updateMany(
+            {},
+            {
+              $set: {
+                favoritos: []
+              }
+            }
+        );
+
+        res.json({
+          ok: true,
+          peliculasEliminadas:
+          peliculasEliminadas.deletedCount,
+          comentariosEliminados:
+          comentariosEliminados.deletedCount
+        });
+      } catch (err) {
+        console.error(
+            'Error al vaciar contenido:',
+            err
+        );
+
+        res.status(500).json({
+          error: 'No se pudo vaciar el contenido'
+        });
+      }
+    }
+);
 
 app.use((req, res) => {
-  res.status(404).json({ error: 'Ruta no encontrada' });
+  res.status(404).json({
+    error: 'Ruta no encontrada'
+  });
 });
 
 app.use((err, req, res, next) => {
-  const entrada = ['ValidationError', 'CastError'].includes(err.name) || err.type === 'entity.parse.failed';
+  const entrada =
+      ['ValidationError', 'CastError'].includes(
+          err.name
+      ) ||
+      err.type === 'entity.parse.failed';
+
   res.status(entrada ? 400 : 500).json({
-    error: entrada ? 'Datos invalidos' : 'Error interno'
+    error:
+        entrada
+            ? 'Datos invalidos'
+            : 'Error interno'
   });
 });
 
 await mongoose.connect(process.env.MONGODB_URI);
+
 console.log('Conectado exitosamente a MongoDB');
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Servidor escuchando en http://localhost:${PORT}`);
-});
 
+app.listen(PORT, () => {
+  console.log(
+      `Servidor escuchando en http://localhost:${PORT}`
+  );
+});
