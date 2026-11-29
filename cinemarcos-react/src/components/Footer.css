@@ -1,0 +1,35 @@
+.siteFooter {
+    width: 100%;
+    margin-top: 70px;
+    padding: 28px 20px;
+    background-color: #111;
+    color: white;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.tmdbCredit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.tmdbLogo {
+    width: 100px;
+    height: auto;
+}
+
+.tmdbCredit p {
+    margin: 0;
+    max-width: 550px;
+    font-size: 13px;
+    color: #ccc;
+}
+
+.footerCopyright {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: #888;
+}
