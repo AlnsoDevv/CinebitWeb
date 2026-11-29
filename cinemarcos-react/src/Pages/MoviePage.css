@@ -1,7 +1,3 @@
-/* =========================
-   CONTENEDOR GENERAL
-   ========================= */
-
 .movieMain {
   width: 100%;
   max-width: 1400px;
@@ -30,9 +26,7 @@
 }
 
 
-/* =========================
-   TITULO Y AÑO
-   ========================= */
+
 
 .movieHeading {
   display: flex;
@@ -66,10 +60,21 @@
   font-weight: 600;
 }
 
+.movieGenre {
+  padding: 5px 10px;
+  color: white;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 20px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
 
-/* =========================
-   POSTER + TRAILER
-   ========================= */
+.movieGenre:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
 
 .posterTrailer {
   display: grid;
@@ -117,9 +122,7 @@
 }
 
 
-/* =========================
-   FAVORITOS
-   ========================= */
+
 
 .buttonFav {
   width: 100%;
@@ -187,9 +190,7 @@
 }
 
 
-/* =========================
-   DESCRIPCION
-   ========================= */
+
 
 .movie-description {
   width: 100%;
@@ -214,9 +215,7 @@
 }
 
 
-/* =========================
-   ESCRIBIR RESEÑA
-   ========================= */
+
 
 .form-calificar-container {
   width: 100%;
@@ -248,9 +247,7 @@
 }
 
 
-/* =========================
-   ESTRELLAS
-   ========================= */
+
 
 .movieRatingStars {
   display: flex;
@@ -300,9 +297,6 @@
 }
 
 
-/* =========================
-   TEXTAREA
-   ========================= */
 
 .textarea-comentario {
   width: 100%;
@@ -354,9 +348,7 @@
 }
 
 
-/* =========================
-   BOTON PUBLICAR
-   ========================= */
+
 
 .btn-publicar {
   align-self: flex-end;
@@ -387,9 +379,7 @@
 }
 
 
-/* =========================
-   COMENTARIOS
-   ========================= */
+
 
 .seccion-comentarios {
   margin-top: 30px;
@@ -441,9 +431,6 @@
 }
 
 
-/* =========================
-   RATING COMENTARIOS
-   ========================= */
 
 .comentario-rating {
   display: flex;
@@ -468,9 +455,7 @@
 }
 
 
-/* =========================
-   ELIMINAR COMENTARIO
-   ========================= */
+
 
 .comentario-delete {
   display: flex;
@@ -508,10 +493,6 @@
 }
 
 
-/* =========================
-   TEXTO COMENTARIO
-   ========================= */
-
 .comentario-texto {
   margin: 5px 0;
 
@@ -524,19 +505,10 @@
   font-size: 12px;
 }
 
-
-/* =========================
-   RECOMENDADAS
-   ========================= */
-
 .recommendedColumn {
   padding-top: 66px;
 }
 
-
-/* =========================
-   RESPONSIVE
-   ========================= */
 
 @media (max-width: 1050px) {
 
