@@ -117,3 +117,7 @@
     background-color: rgb(32, 32, 44);
     color: white;
 }
+
+.filterPanel{
+    width: min(360px, 86vw)
+}

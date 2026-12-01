@@ -192,3 +192,40 @@
   cursor: pointer;
   padding: 0;
 }
+
+.profileName,
+.profileText {
+  word-break: break-word;
+}
+
+.profileEmail {
+  word-break: break-all;
+}
+
+.profileReviewTop {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .profilePage {
+    padding: 0 14px;
+    margin: 20px auto;
+  }
+
+  .profileHeader {
+    padding: 20px;
+  }
+
+  .profileReviews {
+    padding: 18px;
+  }
+
+  .profileFavoritesList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  }
+
+  .profileFavorite {
+    width: 100%;
+  }
+}
