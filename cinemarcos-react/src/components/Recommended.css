@@ -36,3 +36,31 @@
     flex-direction: column;
     gap: 14px;
 }
+
+@media (max-width: 1050px){
+    .recommended{
+        width:100%;
+        margin-top: 10px;
+    }
+
+    .recommended h2{
+        margin-bottom: 16px;
+    }
+
+    .recommendedMovies{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .recommendedMovie img{
+        width: 100%;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+    }
+
+    .recommendedMovie p{
+        font-size: 14px;
+        margin-top: 6px;
+    }
+}
