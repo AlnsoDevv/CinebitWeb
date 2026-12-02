@@ -370,7 +370,10 @@ app.post('/api/comentarios', requiereUsuario, async (req, res) => {
       !peliculaId ||
       typeof texto !== 'string' ||
       !texto.trim() ||
-      typeof rating !== 'number'
+      texto.trim().length > 1000 ||
+      !Number.isInteger(rating) ||
+      rating < 1 ||
+      rating > 5
   ) {
     return res.status(400).json({
       error: 'Datos de comentario invalidos'
@@ -395,7 +398,7 @@ app.post('/api/comentarios', requiereUsuario, async (req, res) => {
     peliculaId: String(peliculaId),
     usuario: req.usuario.email.split('@')[0],
     texto: texto.trim(),
-    rating: Math.min(5, Math.max(1, rating)),
+    rating,
     fecha: new Date().toLocaleDateString(),
     usuarioId: req.usuario._id
   });
@@ -570,23 +573,169 @@ app.post(
     }
 );
 
+app.patch(
+    '/api/peliculas/:id',
+    requiereUsuario,
+    requiereAdmin,
+    async (req, res) => {
+      try {
+        const pelicula = await Pelicula.findById(
+            req.params.id
+        );
+
+        if (!pelicula) {
+          return res.status(404).json({
+            error: 'No existe'
+          });
+        }
+
+        const {
+          title,
+          genres,
+          year,
+          posterUrl,
+          trailerUrl,
+          description
+        } = req.body ?? {};
+
+        if (title !== undefined) {
+          if (
+              typeof title !== 'string' ||
+              !title.trim()
+          ) {
+            return res.status(400).json({
+              error: 'Titulo invalido'
+            });
+          }
+
+          pelicula.title = title.trim();
+        }
+
+        if (genres !== undefined) {
+          if (!Array.isArray(genres)) {
+            return res.status(400).json({
+              error: 'Los generos deben enviarse como una lista'
+            });
+          }
+
+          const generosLimpios = genres
+              .filter(
+                  (genero) =>
+                      typeof genero === 'string'
+              )
+              .map((genero) => genero.trim())
+              .filter(Boolean);
+
+          if (
+              generosLimpios.length < 1 ||
+              generosLimpios.length > 3
+          ) {
+            return res.status(400).json({
+              error: 'Una pelicula debe tener entre 1 y 3 generos'
+            });
+          }
+
+          pelicula.genres = generosLimpios;
+        }
+
+        if (year !== undefined) {
+          if (!Number.isInteger(Number(year))) {
+            return res.status(400).json({
+              error: 'Año invalido'
+            });
+          }
+
+          pelicula.year = Number(year);
+        }
+
+        if (posterUrl !== undefined) {
+          if (
+              typeof posterUrl !== 'string' ||
+              !posterUrl.trim()
+          ) {
+            return res.status(400).json({
+              error: 'Poster invalido'
+            });
+          }
+
+          pelicula.posterUrl = posterUrl.trim();
+        }
+
+        if (trailerUrl !== undefined) {
+          pelicula.trailerUrl =
+              convertirYoutubeEmbed(trailerUrl);
+        }
+
+        if (description !== undefined) {
+          pelicula.description =
+              typeof description === 'string'
+                  ? description.trim()
+                  : '';
+        }
+
+        await pelicula.save();
+
+        res.status(200).json(pelicula);
+      } catch (err) {
+        console.error(
+            'Error al actualizar pelicula:',
+            err
+        );
+
+        res.status(400).json({
+          error:
+              err.message ||
+              'Error al actualizar pelicula'
+        });
+      }
+    }
+);
+
 app.delete(
     '/api/peliculas/:id',
     requiereUsuario,
     requiereAdmin,
     async (req, res) => {
-      const borrado =
-          await Pelicula.findByIdAndDelete(
-              req.params.id
-          );
+      try {
+        const pelicula = await Pelicula.findById(
+            req.params.id
+        );
 
-      if (!borrado) {
-        return res.status(404).json({
-          error: 'No existe'
+        if (!pelicula) {
+          return res.status(404).json({
+            error: 'No existe'
+          });
+        }
+
+        await Promise.all([
+          Comentario.deleteMany({
+            peliculaId: String(req.params.id)
+          }),
+          Usuario.updateMany(
+              { favoritos: req.params.id },
+              {
+                $pull: {
+                  favoritos: req.params.id
+                }
+              }
+          )
+        ]);
+
+        await pelicula.deleteOne();
+
+        res.status(204).end();
+      } catch (err) {
+        console.error(
+            'Error al eliminar pelicula:',
+            err
+        );
+
+        res.status(400).json({
+          error:
+              err.message ||
+              'Error al eliminar pelicula'
         });
       }
-
-      res.status(204).end();
     }
 );
 
