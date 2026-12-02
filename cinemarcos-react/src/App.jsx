@@ -126,7 +126,7 @@ function App() {
     };
 
     const handleAddComentario = async (peliculaId, texto, rating) => {
-        if (!currentUser) return;
+        if (!currentUser) return false;
 
         try {
             const res = await fetch('/api/comentarios', {
@@ -143,9 +143,11 @@ function App() {
             const nuevo = await res.json();
             setComentarios((prev) => [nuevo, ...prev]);
             await cargarPeliculas();
+            return true;
         } catch (err) {
             console.error(err);
             alert(err.message);
+            return false;
         }
     };
 
@@ -295,7 +297,9 @@ function App() {
             <Profile
                 currentUser={currentUser}
                 comentarios={comentarios.filter(
-                    (c) => c.usuario === currentUser.nombre
+                    (c) =>
+                        c.usuarioId &&
+                        String(c.usuarioId) === String(currentUser.id)
                 )}
                 onDeleteComentario={handleDeleteComentario}
                 peliculas={peliculas}
