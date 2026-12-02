@@ -19,7 +19,7 @@ function MoviePage({
     const peliculaId = movie._id || movie.id;
     const esFavorita = currentUser?.favoritos?.some((id) => String(id) === String(peliculaId));
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!currentUser) {
@@ -29,7 +29,14 @@ function MoviePage({
 
         if (!texto.trim() || calificacion === 0) return;
 
-        onAddComentario(peliculaId, texto, calificacion);
+        const guardado = await onAddComentario(
+            peliculaId,
+            texto,
+            calificacion
+        );
+
+        if (!guardado) return;
+
         setTexto("");
         setCalificacion(0);
     };

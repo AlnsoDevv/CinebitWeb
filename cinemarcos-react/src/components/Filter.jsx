@@ -8,7 +8,13 @@ function Filter({
                 }) {
 
     const generos = [
-        ...new Set(peliculas.map((pelicula) => pelicula.genre))
+        ...new Set(
+            peliculas.flatMap((pelicula) => {
+                if (pelicula.genres?.length) return pelicula.genres;
+                if (pelicula.genre) return [pelicula.genre];
+                return [];
+            })
+        )
     ];
 
     return (
