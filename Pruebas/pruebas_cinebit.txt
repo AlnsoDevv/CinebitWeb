@@ -1,122 +1,234 @@
 PRUEBAS FUNCIONALES - CINEBIT
+Entrega 3 - Desarrollo Web y Móvil
 
-1. Sesión activa
-Se inició sesión con una cuenta admin y se consultó /api/me.
+Repositorio: https://github.com/AlnsoDevv/CinebitWeb
+Rama usada para las pruebas: tiu
 
-Resultado esperado:
-El backend reconoce al usuario y responde 200.
+Las pruebas fueron realizadas manualmente desde la aplicación y desde la consola del navegador.
+Se registran precondiciones, pasos, resultado esperado, resultado obtenido, evidencia y versión para que puedan repetirse.
 
-Resultado obtenido:
-200 OK.
-El backend devolvió el correo, rol y datos del usuario correctamente.
+==================================================
+1. SESIÓN ACTIVA, LOGOUT Y ACCESO SIN SESIÓN
+==================================================
 
+Precondición:
+- Backend ejecutándose en http://localhost:3000.
+- Frontend ejecutándose en http://localhost:5173.
+- Usuario válido con sesión iniciada.
 
-2. Cierre de sesión y acceso sin sesión
-Se cerró la sesión usando /api/logout y luego se volvió a consultar /api/me.
-
-Resultado esperado:
-Logout responde 204 y el acceso posterior sin sesión responde 401.
-
-Resultado obtenido:
-Logout: 204.
-Consulta posterior a /api/me: 401 Unauthorized.
-
-
-3. Usuario normal y permisos
-Se registró una cuenta normal:
-Correo: prueba2.tiu@mail.com
-Rol obtenido: usuario
-
-Luego se intentó modificar una película usando PATCH.
+Pasos:
+1. Consultar GET /api/me con credentials: 'include'.
+2. Ejecutar POST /api/logout.
+3. Volver a consultar GET /api/me.
 
 Resultado esperado:
-Un usuario normal no puede modificar películas.
+- /api/me con sesión responde 200 y devuelve al usuario.
+- /api/logout responde 204.
+- /api/me después del logout responde 401.
 
 Resultado obtenido:
-PATCH como usuario normal: 403 Forbidden.
-Respuesta: "Sin permiso".
+- /api/me: 200.
+- /api/logout: 204.
+- /api/me después del logout: 401 Unauthorized.
+
+Evidencia:
+- Captura desde 2026-12-02 17-38-27.png
+
+Versión probada:
+- Commit d935329.
 
 
-4. Validación de datos
-Se intentó crear un comentario enviando una calificación fuera del rango permitido.
+==================================================
+2. ACCESO RESTRINGIDO PARA USUARIO NORMAL
+==================================================
 
-Dato enviado:
-rating: 9
+Precondición:
+- Sesión iniciada con una cuenta cuyo rol es "usuario".
+- Debe existir al menos una película en la base de datos.
+
+Pasos:
+1. Consultar /api/me para comprobar la sesión y el rol.
+2. Obtener una película existente.
+3. Intentar modificarla con PATCH /api/peliculas/:id.
 
 Resultado esperado:
-El backend rechaza el comentario.
+- /api/me responde 200 y muestra rol "usuario".
+- El PATCH de una ruta reservada para administrador responde 403.
+- La película no debe ser modificada.
 
 Resultado obtenido:
-400 Bad Request.
-Respuesta: "Datos de comentario invalidos".
+- Usuario normal reconocido correctamente: 200.
+- PATCH como usuario normal: 403 Forbidden.
+- Respuesta del backend: "Sin permiso".
+
+Evidencia:
+- Captura desde 2026-12-02 18-58-21.png
+
+Versión probada:
+- Commit 987f89f.
 
 
-5. Crear película
-Se creó una película temporal para comprobar el POST del CRUD.
+==================================================
+3. ENTRADA INVÁLIDA EN EL BACKEND
+==================================================
 
-Película:
-Pelicula Prueba CRUD
+Precondición:
+- Usuario con sesión válida.
+- Debe existir una película sobre la cual intentar publicar el comentario.
+
+Pasos:
+1. Enviar un POST /api/comentarios directamente a la API.
+2. Usar un texto válido.
+3. Enviar rating: 9, fuera del rango permitido de 1 a 5.
 
 Resultado esperado:
-La película se crea correctamente.
+- El backend rechaza la solicitud.
+- Debe responder 400.
+- No debe guardarse el comentario inválido.
 
 Resultado obtenido:
-201 Created.
-La API devolvió el _id de la película creada.
+- 400 Bad Request.
+- Respuesta: "Datos de comentario invalidos".
+
+Evidencia:
+- Captura desde 2026-12-02 18-58-21.png
+
+Versión probada:
+- Commit 987f89f.
 
 
-6. Modificar película
-Se modificó temporalmente el título de la película "Tren Bala" usando PATCH.
+==================================================
+4. CRUD DE PELÍCULAS
+==================================================
 
-Cambio realizado:
-Tren Bala -> Tren Bala - Prueba
+Precondición:
+- Sesión iniciada como administrador.
+- Backend y MongoDB funcionando.
+
+CREATE
+Pasos:
+1. Enviar POST /api/peliculas con una película temporal llamada "Pelicula Prueba CRUD".
 
 Resultado esperado:
-La película se modifica correctamente y mantiene el mismo _id.
+- La API crea el registro y responde 201.
+- La respuesta contiene el _id generado por MongoDB.
 
 Resultado obtenido:
-200 OK.
-El título cambió y el _id se mantuvo.
+- 201 Created.
+- La API devolvió el _id de la película creada.
 
-
-7. Persistencia
-Después de modificar "Tren Bala", se reinició Express y se volvió a consultar la película.
+READ
+Pasos:
+1. Consultar el catálogo mediante GET /api/peliculas.
+2. Usar el _id de una película para consultar/verificar el registro seleccionado.
 
 Resultado esperado:
-El cambio sigue guardado después de reiniciar el servidor.
+- La API devuelve los registros guardados en MongoDB y permite identificar el registro por su _id.
 
 Resultado obtenido:
-La película mantuvo el mismo _id y el título "Tren Bala - Prueba".
+- El catálogo fue consultado correctamente y los registros fueron identificados mediante _id.
 
-Después de comprobarlo, el título fue restaurado a "Tren Bala".
-
-
-8. Eliminar película
-Se eliminó la película temporal creada para la prueba CRUD.
+UPDATE
+Pasos:
+1. Seleccionar la película "Tren Bala".
+2. Enviar PATCH /api/peliculas/:id.
+3. Cambiar temporalmente el título a "Tren Bala - Prueba".
 
 Resultado esperado:
-La película se elimina correctamente.
+- La API responde 200.
+- Cambia el título.
+- Se mantiene el mismo _id.
 
 Resultado obtenido:
-204 No Content.
+- PATCH: 200.
+- El título cambió a "Tren Bala - Prueba".
+- Se mantuvo el mismo _id.
+
+DELETE
+Pasos:
+1. Eliminar la película temporal "Pelicula Prueba CRUD" mediante DELETE /api/peliculas/:id.
+
+Resultado esperado:
+- La API elimina el registro y responde 204 sin cuerpo.
+
+Resultado obtenido:
+- 204 No Content.
+
+Evidencia:
+- CREATE y DELETE: Captura desde 2026-12-02 18-58-21.png
+- UPDATE y comprobación por _id: Captura desde 2026-12-02 17-46-11.png
+
+Versiones probadas:
+- UPDATE: commit d935329.
+- CREATE y DELETE: commit 987f89f.
 
 
-EVIDENCIAS
+==================================================
+5. PERSISTENCIA DESPUÉS DE REINICIAR EXPRESS
+==================================================
 
-01-sesion-logout-401.png
-- Sesión activa.
-- Logout 204.
-- Acceso sin sesión 401.
+Precondición:
+- MongoDB conectado.
+- Película "Tren Bala" existente.
+- Sesión válida.
+- El título fue modificado a "Tren Bala - Prueba".
 
-02-patch-persistencia.png
-- PATCH 200.
-- Mismo _id.
+Pasos:
+1. Registrar el _id y el título de la película modificada.
+2. Detener solamente Express.
+3. Volver a ejecutar node server.mjs sin borrar ni volver a sembrar la base.
+4. Consultar nuevamente la misma película por su _id.
+5. Al terminar la prueba, restaurar el título original "Tren Bala".
+
+Resultado esperado:
+- Después del reinicio, la película conserva el mismo _id.
+- El título modificado sigue guardado.
+- La información no depende de la memoria de Express.
+
+Resultado obtenido:
+- Se mantuvo el mismo _id.
+- Después de reiniciar Express, el título seguía siendo "Tren Bala - Prueba".
+- La restauración del título respondió 200.
+
+Evidencia:
+- Captura desde 2026-12-02 17-46-11.png
+
+Versión probada:
+- Commit d935329.
+
+
+==================================================
+RESUMEN DE EVIDENCIAS
+==================================================
+
+Captura desde 2026-12-02 17-38-27.png
+- Sesión activa: 200.
+- Logout: 204.
+- Acceso posterior sin sesión: 401.
+
+Captura desde 2026-12-02 17-46-11.png
+- PATCH de película: 200.
+- Conservación del _id.
 - Persistencia después de reiniciar Express.
-- Restauración del título.
+- Restauración del título original.
 
-03-permisos-validacion-crud.png
-- Usuario normal identificado.
-- PATCH bloqueado con 403.
-- Rating inválido bloqueado con 400.
-- Creación de película con 201.
-- Eliminación de película con 204.
+Captura desde 2026-12-02 18-58-21.png
+- Usuario normal reconocido.
+- Operación de administrador bloqueada: 403.
+- Entrada inválida bloqueada: 400.
+- Creación de película: 201.
+- Eliminación de película: 204.
+
+
+==================================================
+TRAZABILIDAD
+==================================================
+
+Commit backend con PATCH, validación y consistencia:
+d935329
+
+Commit con correcciones de integración de frontend:
+987f89f
+
+Commit que incorpora estas evidencias al repositorio:
+91a8337
