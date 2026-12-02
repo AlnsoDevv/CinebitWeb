@@ -1,0 +1,122 @@
+PRUEBAS FUNCIONALES - CINEBIT
+
+1. Sesión activa
+Se inició sesión con una cuenta admin y se consultó /api/me.
+
+Resultado esperado:
+El backend reconoce al usuario y responde 200.
+
+Resultado obtenido:
+200 OK.
+El backend devolvió el correo, rol y datos del usuario correctamente.
+
+
+2. Cierre de sesión y acceso sin sesión
+Se cerró la sesión usando /api/logout y luego se volvió a consultar /api/me.
+
+Resultado esperado:
+Logout responde 204 y el acceso posterior sin sesión responde 401.
+
+Resultado obtenido:
+Logout: 204.
+Consulta posterior a /api/me: 401 Unauthorized.
+
+
+3. Usuario normal y permisos
+Se registró una cuenta normal:
+Correo: prueba2.tiu@mail.com
+Rol obtenido: usuario
+
+Luego se intentó modificar una película usando PATCH.
+
+Resultado esperado:
+Un usuario normal no puede modificar películas.
+
+Resultado obtenido:
+PATCH como usuario normal: 403 Forbidden.
+Respuesta: "Sin permiso".
+
+
+4. Validación de datos
+Se intentó crear un comentario enviando una calificación fuera del rango permitido.
+
+Dato enviado:
+rating: 9
+
+Resultado esperado:
+El backend rechaza el comentario.
+
+Resultado obtenido:
+400 Bad Request.
+Respuesta: "Datos de comentario invalidos".
+
+
+5. Crear película
+Se creó una película temporal para comprobar el POST del CRUD.
+
+Película:
+Pelicula Prueba CRUD
+
+Resultado esperado:
+La película se crea correctamente.
+
+Resultado obtenido:
+201 Created.
+La API devolvió el _id de la película creada.
+
+
+6. Modificar película
+Se modificó temporalmente el título de la película "Tren Bala" usando PATCH.
+
+Cambio realizado:
+Tren Bala -> Tren Bala - Prueba
+
+Resultado esperado:
+La película se modifica correctamente y mantiene el mismo _id.
+
+Resultado obtenido:
+200 OK.
+El título cambió y el _id se mantuvo.
+
+
+7. Persistencia
+Después de modificar "Tren Bala", se reinició Express y se volvió a consultar la película.
+
+Resultado esperado:
+El cambio sigue guardado después de reiniciar el servidor.
+
+Resultado obtenido:
+La película mantuvo el mismo _id y el título "Tren Bala - Prueba".
+
+Después de comprobarlo, el título fue restaurado a "Tren Bala".
+
+
+8. Eliminar película
+Se eliminó la película temporal creada para la prueba CRUD.
+
+Resultado esperado:
+La película se elimina correctamente.
+
+Resultado obtenido:
+204 No Content.
+
+
+EVIDENCIAS
+
+01-sesion-logout-401.png
+- Sesión activa.
+- Logout 204.
+- Acceso sin sesión 401.
+
+02-patch-persistencia.png
+- PATCH 200.
+- Mismo _id.
+- Persistencia después de reiniciar Express.
+- Restauración del título.
+
+03-permisos-validacion-crud.png
+- Usuario normal identificado.
+- PATCH bloqueado con 403.
+- Rating inválido bloqueado con 400.
+- Creación de película con 201.
+- Eliminación de película con 204.
